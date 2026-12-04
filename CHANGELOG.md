@@ -23,5 +23,9 @@ All notable changes to **SchemaPulse** are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
+- Added rule PG008 (DROP INDEX without CONCURRENTLY lock warning).
 - Added rule PG009 (RENAME COLUMN / RENAME TABLE rolling-deployment warning).
+- Added end-to-end CLI tests covering subcommands, flags, output formats, and exit codes.
