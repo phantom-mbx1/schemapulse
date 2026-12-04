@@ -87,3 +87,33 @@ func TestDefaultRulesIncludesPG008(t *testing.T) {
 	}
 	t.Fatalf("expected DefaultRules to include PG008")
 }
+
+func TestPG009RenameObject(t *testing.T) {
+	adapter := postgres.New()
+	r := rules.NewPG009RenameObject()
+
+	stmts, err := adapter.ParseStatements(
+		"0012_rename.sql",
+		"ALTER TABLE orders RENAME COLUMN total_cents TO amount_cents; ALTER TABLE legacy_events RENAME TO audit_events; SELECT 1;",
+	)
+	if err != nil {
+		t.Fatalf("unexpected parse error: %v", err)
+	}
+	if len(stmts) != 3 {
+		t.Fatalf("expected 3 statements, got %d", len(stmts))
+	}
+
+	colFindings := r.Evaluate(stmts[0])
+	if len(colFindings) != 1 || colFindings[0].RuleID != "PG009" || colFindings[0].Object != "orders.total_cents" {
+		t.Fatalf("expected PG009 finding for orders.total_cents, got %+v", colFindings)
+	}
+
+	tblFindings := r.Evaluate(stmts[1])
+	if len(tblFindings) != 1 || tblFindings[0].RuleID != "PG009" || tblFindings[0].Object != "legacy_events" {
+		t.Fatalf("expected PG009 finding for legacy_events, got %+v", tblFindings)
+	}
+
+	if safe := r.Evaluate(stmts[2]); len(safe) != 0 {
+		t.Fatalf("expected no findings for SELECT, got %+v", safe)
+	}
+}

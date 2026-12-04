@@ -19,3 +19,9 @@ All notable changes to **SchemaPulse** are documented in this file.
 - Initialized Go module (`github.com/phantom-mbx1/schemapulse`) and modular package structure.
 - Implemented PostgreSQL SQL statement parser and classifier respecting quotes, comments, and line numbers.
 - Implemented rules `PG001`–`PG006`, migration sequence scanner, config loader/`init`, and `text`, `json`, and `markdown` reporters.
+
+
+## [Unreleased]
+
+### Added
+- Added rule PG009 (RENAME COLUMN / RENAME TABLE rolling-deployment warning).

@@ -34,5 +34,6 @@ func DefaultRules() []Rule {
 		NewPG006NotValidForeignKey(),
 		NewPG007SetNotNull(),
 		NewPG008DropIndex(),
+		NewPG009RenameObject(),
 	}
 }
