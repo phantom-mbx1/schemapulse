@@ -36,5 +36,6 @@ func DefaultRules() []Rule {
 		NewPG008DropIndex(),
 		NewPG009RenameObject(),
 		NewPG011ConcurrentInTx(),
+		NewPG012ConstraintNotValid(),
 	}
 }
