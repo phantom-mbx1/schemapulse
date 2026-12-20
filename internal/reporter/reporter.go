@@ -19,6 +19,8 @@ func New(format string) (Reporter, error) {
 		return &JSONReporter{}, nil
 	case "markdown", "md":
 		return &MarkdownReporter{}, nil
+	case "sarif":
+		return &SARIFReporter{}, nil
 	default:
 		return nil, fmt.Errorf("unsupported output format %q (supported: text, json, markdown, sarif)", format)
 	}
