@@ -129,7 +129,7 @@ func splitCSV(val string) []string {
 func runCheck(args []string) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	configPath := fs.String("config", "", "Path to SchemaPulse config JSON file")
-	format := fs.String("format", "text", "Output format: text, json, markdown")
+	format := fs.String("format", "text", "Output format: text, json, markdown, sarif")
 	failOnFlag := fs.String("fail-on", "", "Override fail threshold: low, medium, high, none")
 	onlyFlag := fs.String("only", "", "Comma-separated rule IDs to run (e.g., PG001,PG002)")
 	skipFlag := fs.String("skip", "", "Comma-separated rule IDs to skip (e.g., PG003)")
@@ -200,7 +200,7 @@ func printUsage() {
 		"  help      Show this help message\n\n" +
 		"Flags for 'check':\n" +
 		"  --config <path>   Path to config file (auto-discovers schemapulse.config.json)\n" +
-		"  --format <fmt>    Output format: text (default), json, markdown\n" +
+		"  --format <fmt>    Output format: text (default), json, markdown, sarif\n" +
 		"  --fail-on <sev>   Severity threshold to fail with exit code 1: low, medium, high, none\n" +
 		"  --only <ids>      Run only specified rule IDs (comma-separated)\n" +
 		"  --skip <ids>      Skip specified rule IDs (comma-separated)\n")
