@@ -1,0 +1,40 @@
+name: Code Scanning (SARIF)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  sarif-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache: false
+
+      - name: Build SchemaPulse
+        run: go build -ldflags="-s -w" -o schemapulse ./cmd/schemapulse
+
+      - name: Generate SARIF report
+        run: |
+          set +e
+          ./schemapulse check --format sarif ./testdata/migrations > schemapulse.sarif
+          status=$?
+          echo "schemapulse exit status: $status"
+          test -s schemapulse.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: schemapulse.sarif
+          category: schemapulse
