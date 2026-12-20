@@ -115,7 +115,7 @@ func (a *Analyzer) Analyze(target string) (*Result, error) {
 				if !a.shouldRunRule(r.ID()) || isRuleDisabledInline(inlineDisabled, r.ID()) {
 					continue
 				}
-				matches := r.Evaluate(stmt)
+				matches := r.Evaluate(*stmt)
 				for _, m := range matches {
 					m.Severity = a.cfg.EffectiveSeverity(r.ID(), r.DefaultSeverity())
 					res.Findings = append(res.Findings, m)
