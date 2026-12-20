@@ -84,7 +84,9 @@ func sarifLevel(sev config.Severity) string {
 }
 
 func normalizeURI(p string) string {
-	clean := filepath.ToSlash(strings.TrimSpace(p))
+	trimmed := strings.TrimSpace(p)
+	trimmed = strings.ReplaceAll(trimmed, "\\", "/")
+	clean := filepath.ToSlash(trimmed)
 	return strings.TrimPrefix(clean, "./")
 }
 
