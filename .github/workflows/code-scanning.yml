@@ -28,7 +28,7 @@ jobs:
       - name: Generate SARIF report
         run: |
           set +e
-          ./schemapulse check --format sarif ./testdata/migrations > schemapulse.sarif
+          ./schemapulse check --format sarif ./testdata/migrations/risky > schemapulse.sarif
           status=$?
           echo "schemapulse exit status: $status"
           test -s schemapulse.sarif
