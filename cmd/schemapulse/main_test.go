@@ -130,4 +130,64 @@ func TestCLI(t *testing.T) {
 			t.Fatalf("forced init did not restore starter config: %v\n%s", err, got)
 		}
 	})
+
+	t.Run("sarif output for safe and risky migrations", func(t *testing.T) {
+		outSafe, errSafe := run(t, 0, "check", "--format", "sarif", safe)
+		if errSafe != "" {
+			t.Fatalf("unexpected stderr on safe SARIF: %q", errSafe)
+		}
+		var docSafe struct {
+			Version string `json:"version"`
+			Runs    []struct {
+				Results []any `json:"results"`
+			} `json:"runs"`
+		}
+		if err := json.Unmarshal([]byte(outSafe), &docSafe); err != nil {
+			t.Fatalf("decode safe SARIF: %v\n%s", err, outSafe)
+		}
+		if docSafe.Version != "2.1.0" || len(docSafe.Runs) != 1 || len(docSafe.Runs[0].Results) != 0 {
+			t.Fatalf("unexpected safe SARIF payload: %+v", docSafe)
+		}
+
+		outRisky, errRisky := run(t, 1, "check", "--format", "sarif", risky)
+		if errRisky != "" {
+			t.Fatalf("unexpected stderr on risky SARIF: %q", errRisky)
+		}
+		var docRisky struct {
+			Version string `json:"version"`
+			Runs    []struct {
+				Results []struct {
+					RuleID    string `json:"ruleId"`
+					Locations []struct {
+						PhysicalLocation struct {
+							ArtifactLocation struct {
+								URI string `json:"uri"`
+							} `json:"artifactLocation"`
+						} `json:"physicalLocation"`
+					} `json:"locations"`
+				} `json:"results"`
+			} `json:"runs"`
+		}
+		if err := json.Unmarshal([]byte(outRisky), &docRisky); err != nil {
+			t.Fatalf("decode risky SARIF: %v\n%s", err, outRisky)
+		}
+		if docRisky.Version != "2.1.0" || len(docRisky.Runs) != 1 || len(docRisky.Runs[0].Results) == 0 {
+			t.Fatalf("unexpected risky SARIF payload: %+v", docRisky)
+		}
+		foundPG001 := false
+		for _, r := range docRisky.Runs[0].Results {
+			if r.RuleID == "PG001" {
+				foundPG001 = true
+			}
+			for _, loc := range r.Locations {
+				uri := loc.PhysicalLocation.ArtifactLocation.URI
+				if strings.Contains(uri, "\\") {
+					t.Fatalf("expected normalized forward-slash URI, got %q", uri)
+				}
+			}
+		}
+		if !foundPG001 {
+			t.Fatalf("expected PG001 in risky SARIF results: %+v", docRisky.Runs[0].Results)
+		}
+	})
 }

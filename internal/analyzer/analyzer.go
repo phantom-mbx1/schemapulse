@@ -98,7 +98,18 @@ func (a *Analyzer) Analyze(target string) (*Result, error) {
 		}
 		res.StatementsTotal += len(stmts)
 
-		for _, stmt := range stmts {
+		inTx := false
+		for i := range stmts {
+			stmt := &stmts[i]
+			upperSQL := strings.ToUpper(strings.TrimSpace(stmt.RawSQL))
+			if strings.HasPrefix(upperSQL, "BEGIN") || strings.HasPrefix(upperSQL, "START TRANSACTION") {
+				inTx = true
+			}
+			stmt.InTransaction = inTx
+			if strings.HasPrefix(upperSQL, "COMMIT") || strings.HasPrefix(upperSQL, "ROLLBACK") || strings.HasPrefix(upperSQL, "END") {
+				inTx = false
+			}
+
 			inlineDisabled := DisabledRulesForStatement(stmt.RawSQL)
 			for _, r := range a.rules {
 				if !a.shouldRunRule(r.ID()) || isRuleDisabledInline(inlineDisabled, r.ID()) {
