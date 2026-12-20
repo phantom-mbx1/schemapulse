@@ -144,3 +144,51 @@ func TestPG011ConcurrentInTx(t *testing.T) {
 		t.Fatalf("expected no PG011 finding outside transaction, got %+v", got)
 	}
 }
+
+func TestPG012ConstraintNotValid(t *testing.T) {
+	adapter := postgres.New()
+	r := rules.NewPG012ConstraintNotValid()
+
+	cases := []struct {
+		name    string
+		sql     string
+		wantHit bool
+	}{
+		{
+			name:    "check_without_not_valid",
+			sql:     "ALTER TABLE orders ADD CONSTRAINT chk_total CHECK (total >= 0);",
+			wantHit: true,
+		},
+		{
+			name:    "check_with_not_valid",
+			sql:     "ALTER TABLE orders ADD CONSTRAINT chk_total CHECK (total >= 0) NOT VALID;",
+			wantHit: false,
+		},
+		{
+			name:    "unique_without_using_index",
+			sql:     "ALTER TABLE users ADD CONSTRAINT uq_users_email UNIQUE (email);",
+			wantHit: true,
+		},
+		{
+			name:    "unique_with_using_index",
+			sql:     "ALTER TABLE users ADD CONSTRAINT uq_users_email UNIQUE USING INDEX idx_users_email;",
+			wantHit: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			stmts, err := adapter.ParseStatements("0014_constraints.sql", tc.sql)
+			if err != nil {
+				t.Fatalf("unexpected parse error: %v", err)
+			}
+			findings := r.Evaluate(stmts[0])
+			if tc.wantHit && (len(findings) != 1 || findings[0].RuleID != "PG012") {
+				t.Fatalf("expected PG012 finding, got %+v", findings)
+			}
+			if !tc.wantHit && len(findings) != 0 {
+				t.Fatalf("expected no PG012 finding, got %+v", findings)
+			}
+		})
+	}
+}
