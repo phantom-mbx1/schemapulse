@@ -99,8 +99,9 @@ func (a *Analyzer) Analyze(target string) (*Result, error) {
 		res.StatementsTotal += len(stmts)
 
 		for _, stmt := range stmts {
+			inlineDisabled := DisabledRulesForStatement(stmt.RawSQL)
 			for _, r := range a.rules {
-				if !a.shouldRunRule(r.ID()) {
+				if !a.shouldRunRule(r.ID()) || isRuleDisabledInline(inlineDisabled, r.ID()) {
 					continue
 				}
 				matches := r.Evaluate(stmt)
