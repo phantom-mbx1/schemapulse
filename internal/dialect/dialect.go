@@ -13,16 +13,17 @@ const (
 )
 
 type Statement struct {
-	File        string
-	Line        int
-	RawSQL      string
-	Normalized  string
-	Kind        StatementKind
-	ObjectName  string
-	Concurrent  bool
-	HasNotValid bool
-	HasDefault  bool
-	HasNotNull  bool
+	File          string
+	Line          int
+	RawSQL        string
+	Normalized    string
+	Kind          StatementKind
+	ObjectName    string
+	Concurrent    bool
+	HasNotValid   bool
+	HasDefault    bool
+	HasNotNull    bool
+	InTransaction bool
 }
 
 type Adapter interface {

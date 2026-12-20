@@ -117,3 +117,30 @@ func TestPG009RenameObject(t *testing.T) {
 		t.Fatalf("expected no findings for SELECT, got %+v", safe)
 	}
 }
+
+func TestPG011ConcurrentInTx(t *testing.T) {
+	adapter := postgres.New()
+	r := rules.NewPG011ConcurrentInTx()
+
+	inTxStmts, err := adapter.ParseStatements(
+		"0013_tx_idx.sql",
+		"CREATE INDEX CONCURRENTLY idx_orders_user ON orders (user_id); DROP INDEX CONCURRENTLY IF EXISTS idx_orders_old;",
+	)
+	if err != nil {
+		t.Fatalf("unexpected parse error: %v", err)
+	}
+	if len(inTxStmts) != 2 {
+		t.Fatalf("expected 2 statements, got %d", len(inTxStmts))
+	}
+
+	inTxStmts[0].InTransaction = true
+	findings := r.Evaluate(inTxStmts[0])
+	if len(findings) != 1 || findings[0].RuleID != "PG011" {
+		t.Fatalf("expected PG011 finding inside transaction, got %+v", findings)
+	}
+
+	inTxStmts[1].InTransaction = false
+	if got := r.Evaluate(inTxStmts[1]); len(got) != 0 {
+		t.Fatalf("expected no PG011 finding outside transaction, got %+v", got)
+	}
+}
