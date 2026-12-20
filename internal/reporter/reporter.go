@@ -20,6 +20,12 @@ func New(format string) (Reporter, error) {
 	case "markdown", "md":
 		return &MarkdownReporter{}, nil
 	default:
-		return nil, fmt.Errorf("unsupported output format %q (supported: text, json, markdown)", format)
+		return nil, fmt.Errorf("unsupported output format %q (supported: text, json, markdown, sarif)", format)
 	}
+}
+
+type SARIFReporter struct{}
+
+func (r *SARIFReporter) Render(w io.Writer, res *analyzer.Result) error {
+	return WriteSARIF(w, res)
 }
