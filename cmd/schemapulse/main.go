@@ -138,9 +138,9 @@ func runCheck(args []string) int {
 		return 2
 	}
 
-	target := "."
+	targets := []string{"."}
 	if fs.NArg() > 0 {
-		target = fs.Arg(0)
+		targets = fs.Args()
 	}
 
 	cfg, _, err := config.Load(*configPath)
