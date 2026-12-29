@@ -170,10 +170,26 @@ func runCheck(args []string) int {
 
 	pgAdapter := postgres.New()
 	eng := analyzer.NewWithOptions(pgAdapter, rules.DefaultRules(), cfg, opts)
-	res, err := eng.Analyze(target)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		return 2
+	var res *analyzer.Result
+	for _, target := range targets {
+		part, err := eng.Analyze(target)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 2
+		}
+		if res == nil {
+			res = part
+			continue
+		}
+		res.Target = res.Target + ", " + part.Target
+		res.FilesAnalyzed += part.FilesAnalyzed
+		res.StatementsTotal += part.StatementsTotal
+		res.Findings = append(res.Findings, part.Findings...)
+		res.SequenceIssues = append(res.SequenceIssues, part.SequenceIssues...)
+		res.Summary.High += part.Summary.High
+		res.Summary.Medium += part.Summary.Medium
+		res.Summary.Low += part.Summary.Low
+		res.ThresholdBreach = res.ThresholdBreach || part.ThresholdBreach
 	}
 
 	if err := rep.Render(os.Stdout, res); err != nil {
