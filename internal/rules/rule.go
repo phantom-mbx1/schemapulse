@@ -39,3 +39,9 @@ func DefaultRules() []Rule {
 		NewPG012ConstraintNotValid(),
 	}
 }
+
+func AdvisoryRules() []Rule {
+	return []Rule{
+		NewPG013MissingLockTimeout(),
+	}
+}
